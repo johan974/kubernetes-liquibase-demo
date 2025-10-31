@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0003-insert-sample-admin
+      author: you
+      changes:
+        - insert:
+            tableName: app_user
+            columns:
+              - column:
+                  name: username
+                  value: johan

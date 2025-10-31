@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - include:
+      file: changelog/changes/0001-object1-change-demo1.yaml
+  - include:
+      file: changelog/changes/0002-object2-change-demo2.yaml
+  - include:
+      file: changelog/changes/0003-object2-change-demo3.yaml

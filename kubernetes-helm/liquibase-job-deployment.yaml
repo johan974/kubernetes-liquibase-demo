@@ -1,0 +1,36 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: liquibase-migrate
+  namespace: platform
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 300
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: liquibase
+          # Use your pushed image (recommended) or reference a trusted registry
+          image: solvedshared/liquibasejobdemo:v20240907
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - secretRef:
+                name: db-credentials
+          # If your image already has entrypoint = liquibase,
+          # you can simply pass args; otherwise use command+args.
+          command: ["liquibase"]
+          args:
+            - "--url=$(DB_URL)"
+            - "--username=$(DB_USER)"
+            - "--password=$(DB_PASSWORD)"
+            - "--changelog-file=changelog/db.changelog-master.yaml"
+            - "update"
+          # SecurityContext hardening (tune for your cluster policy)
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
